@@ -14,36 +14,40 @@ const userRepository = {
   updateById: async (id, update) => {
     return await User.updateOne({ _id: id }, { $set: update });
   },
-  findAllStaff : async () => {
+  findAllStaff: async () => {
     try {
-        const staffList = await User.find({ role: "staff" });
-        
-        return staffList;
-    } catch (error) {
-        console.error("Error fetching staff:", error.message);
-        throw error;
-    }
-},
+      const staffList = await User.find({ role: "staff" });
 
-createEmployee: async (data) => {
+      return staffList;
+    } catch (error) {
+      console.error("Error fetching staff:", error.message);
+      throw error;
+    }
+  },
+
+  createEmployee: async (data) => {
     try {
-       const salt = await bcrypt.genSalt(10);
+      const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(data.password, salt);
       data.password = hashedPassword;
       const newUser = await User.create({
         email: data.email,
         password: data.password,
         role: "staff",
-        isVerify : true , 
-    });
-    return newUser;
+        isVerify: true,
+      });
+      return newUser;
     } catch (error) {
-        console.error("Error creating employee:", error.message);
-        throw error;
+      console.error("Error creating employee:", error.message);
+      throw error;
     }
   },
 
-  create: async (userData) => {
+  create: async (userData, session = null) => {
+    if (session) {
+      const users = await User.create([userData], { session });
+      return users[0];
+    }
     return await User.create(userData);
   },
 };

@@ -1,9 +1,11 @@
 const bcrypt = require("bcrypt");
+const mongoose = require("mongoose");
 const randomstring = require("randomstring");
 const sendEmail = require("../utils/sendEmail");
 const jwtService = require("../services/jwtService");
 const userRepository = require("../repositories/userRepository");
 const customerRepository = require("../repositories/customerRepository");
+const registerTemplate = require("../../templates/registerTemplate");
 const {
   registerSchema,
   loginSchema,
@@ -24,36 +26,64 @@ const authService = {
 
     if (error) return { message: error.details[0].message, status: 400 };
 
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
     try {
       const existingUser = await userRepository.findByEmail(email);
 
       if (existingUser) {
+        await session.abortTransaction();
+        session.endSession();
         return { message: "Email already exists", status: 400 };
       }
 
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(password, salt);
-      const newUser = await userRepository.create({
-        email,
-        password: hashedPassword,
-      });
-      await customerRepository.create({ user: newUser._id });
+
+      const newUser = await userRepository.create(
+        {
+          email,
+          password: hashedPassword,
+        },
+        session,
+      );
+
+      await customerRepository.create({ user: newUser._id }, session);
 
       const verifyEmail = await authService.sendEmailVerify({
         email,
         userId: newUser._id.toString(),
       });
+
       if (verifyEmail.status !== 200) {
-        return verifyEmail;
+        await session.abortTransaction();
+        session.endSession();
+        return {
+          message: "Failed to send verification email. Please try again.",
+          status: 500,
+        };
       }
 
+      await session.commitTransaction();
+      session.endSession();
+
       return {
-        message: "An Email sent to your account please verify",
-        status: 201,
-        data: newUser,
-        tokenVerify: newUser.tokenVerify,
+        message:
+          "Registration successful! Please check your email to verify your account.",
+        status: 200,
+        data: {
+          user: {
+            email: newUser.email,
+            role: newUser.role,
+            createdAt: newUser.createdAt,
+          },
+          tokenVerify: newUser.tokenVerify,
+        },
       };
     } catch (error) {
+      await session.abortTransaction();
+      session.endSession();
       return { message: error.message, status: 400 };
     }
   },
@@ -163,7 +193,10 @@ const authService = {
       await sendEmail({
         to: email,
         subject: "Email Verification",
-        message: `<p>Please verify your email by clicking the link: <a href="${verificationLink}">Verify Email</a></p>`,
+        message: registerTemplate({
+          name: email?.split("@")[0],
+          verificationLink,
+        }),
       });
 
       return { message: "Email verification sent successfully", status: 200 };

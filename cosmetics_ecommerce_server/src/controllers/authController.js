@@ -28,7 +28,7 @@ class AuthController {
   };
 
   logout = async (req, res) => {
-    res.clearCookie("refreshToken");
+    res.clearCookie();
     res.status(200).json({
       status: 200,
       message: "Logout successful",
@@ -115,8 +115,8 @@ class AuthController {
         `${
           process.env.CLIENT_URL
         }?access_token=${accessToken}&user=${encodeURIComponent(
-          JSON.stringify({ ...req.user })
-        )}&customer=${encodeURIComponent(JSON.stringify({ ...customer }))}`
+          JSON.stringify({ ...req.user }),
+        )}&customer=${encodeURIComponent(JSON.stringify({ ...customer }))}`,
       );
     } catch (error) {
       return res.status(400).json({ message: error.message });

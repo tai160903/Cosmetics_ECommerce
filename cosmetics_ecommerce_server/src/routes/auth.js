@@ -12,19 +12,19 @@ router.post("/reset-password", AuthController.sendEmailResetPassword);
 router.post("/change-password/:id/:token", AuthController.changePassword);
 router.post(
   "/change-password-by-old-password",
-  AuthController.changePasswordByOldPassword
+  AuthController.changePasswordByOldPassword,
 );
 
 router.post(
   "/verify-reset-password/:token/:userId",
-  AuthController.verifyEmailResetPassword
+  AuthController.verifyEmailResetPassword,
 );
 
 router.get(
   "/google",
   passport.authenticate("google", {
     scope: ["email", "profile"],
-  })
+  }),
 );
 
 router.get(
@@ -33,7 +33,7 @@ router.get(
     failureRedirect: "http://localhost:5173/signin",
     scope: ["email", "profile"],
   }),
-  AuthController.loginGoogleCallback
+  AuthController.loginGoogleCallback,
 );
 
 module.exports = router;

@@ -1,6 +1,8 @@
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const passport = require("passport");
 const User = require("../models/user");
+const bcrypt = require("bcrypt");
+const Crypto = require("crypto");
 
 passport.serializeUser((user, done) => {
   done(null, user);
@@ -23,16 +25,20 @@ passport.use(
         const user = await User.findOne({ email: profile.emails[0].value });
         if (!user) {
           // Create a new user without a password for Google-authenticated users
+          const hashPassword = await bcrypt.hash(
+            Crypto.randomBytes(16).toString("hex"),
+            10,
+          );
           await User.create({
             email: profile.emails[0].value,
             name: profile.displayName,
-            password: profile.emails[0].value, // Set an empty password or remove it
+            password: hashPassword, // Set an empty password or remove it
           });
         }
         done(null, user);
       } catch (error) {
         return done(error, false);
       }
-    }
-  )
+    },
+  ),
 );

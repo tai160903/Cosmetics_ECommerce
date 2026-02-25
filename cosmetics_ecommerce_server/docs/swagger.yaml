@@ -1,7 +1,7 @@
 swagger: "2.0"
 info:
-  title: Skin Care Sale System API
-  description: API for Skin Care Sale System
+  title: Cosmetics Ecommerce API
+  description: API for Cosmetics Ecommerce
   version: 1.0.0
 host: localhost:8080
 basePath: /api
@@ -25,6 +25,7 @@ tags:
   - name: Users
   - name: Promotions
   - name: Cart
+  - name: Categories
   - name: Quiz
   - name: Orders
   - name: Shipping
@@ -92,7 +93,6 @@ paths:
                       type: string
                     msg:
                       type: string
-  
 
   /auth/login:
     post:
@@ -304,7 +304,7 @@ paths:
             type: array
             items:
               $ref: "#/definitions/Promotion"
-  
+
     post:
       tags:
         - Promotions
@@ -384,7 +384,7 @@ paths:
           description: Promotion deleted successfully
         404:
           description: Promotion not found
-  
+
   /promotions/customer:
     post:
       tags:
@@ -420,7 +420,6 @@ paths:
           description: Bad request (missing or invalid parameters)
         500:
           description: Internal server error
-
 
   /cart/{customerId}:
     get:
@@ -550,6 +549,129 @@ paths:
           description: Cart cleared successfully
         404:
           description: Cart not found
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: Get all categories
+      description: Retrieve a list of all product categories
+      responses:
+        200:
+          description: Successful operation
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Category"
+        500:
+          description: Internal server error
+
+    post:
+      tags:
+        - Categories
+      summary: Create a new category
+      description: Add a new product category to the system
+      consumes:
+        - multipart/form-data
+      parameters:
+        - in: formData
+          name: name
+          type: string
+          required: true
+          description: Category name
+        - in: formData
+          name: description
+          type: string
+          required: false
+          description: Category description
+        - in: formData
+          name: image
+          type: file
+          required: false
+          description: Category image file
+      responses:
+        201:
+          description: Category created successfully
+        400:
+          description: Invalid input
+        500:
+          description: Internal server error
+  /categories/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Get category by ID
+      description: Retrieve a product category by its ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          type: string
+          description: Category ID
+      responses:
+        200:
+          description: Successful operation
+          schema:
+            $ref: "#/definitions/Category"
+        404:
+          description: Category not found
+        500:
+          description: Internal server error
+    delete:
+      tags:
+        - Categories
+      summary: Delete a category by ID
+      description: Remove a product category from the system
+      parameters:
+        - in: path
+          name: id
+          required: true
+          type: string
+          description: Category ID
+      responses:
+        200:
+          description: Category deleted successfully
+        404:
+          description: Category not found
+        500:
+          description: Internal server error
+    put:
+      tags:
+        - Categories
+      summary: Update a category by ID
+      description: Update the details of an existing product category
+      consumes:
+        - multipart/form-data
+      parameters:
+        - in: path
+          name: id
+          required: true
+          type: string
+          description: Category ID
+        - in: formData
+          name: name
+          type: string
+          required: false
+          description: Category name
+        - in: formData
+          name: description
+          type: string
+          required: false
+          description: Category description
+        - in: formData
+          name: image
+          type: file
+          required: false
+          description: Category image file
+      responses:
+        200:
+          description: Category updated successfully
+        400:
+          description: Invalid input
+        404:
+          description: Category not found
+        500:
+          description: Internal server error
 
   /products:
     get:
@@ -983,7 +1105,7 @@ paths:
       summary: Create a new employee
       description: Add a new employee to the system
       security:
-        - Bearer: [] 
+        - Bearer: []
       parameters:
         - in: body
           name: employee
@@ -1004,7 +1126,7 @@ paths:
       summary: Delete user by ID
       description: Remove a user from the system
       security:
-        - Bearer: [] 
+        - Bearer: []
       parameters:
         - in: path
           name: id
@@ -1250,7 +1372,7 @@ paths:
                   lat:
                     type: number
                     example: 10.123456
-                  lng: 
+                  lng:
                     type: number
                     example: 10.123456
               checkoutUrl:
@@ -1594,7 +1716,7 @@ paths:
                 type: number
                 description: Shipping price
         400:
-          description: Invalid request 
+          description: Invalid request
 
   /shippings:
     get:
@@ -1713,7 +1835,7 @@ paths:
               $ref: "#/definitions/Shipping"
         404:
           description: "No shipping records found."
-  
+
   /blogs:
     post:
       tags:
@@ -1898,7 +2020,7 @@ paths:
             properties:
               message:
                 type: string
- 
+
   /dashboard:
     get:
       tags:
@@ -1962,7 +2084,6 @@ paths:
               message:
                 type: string
 
- 
   /reviews/product/{productId}:
     get:
       tags:
@@ -2085,7 +2206,7 @@ paths:
           description: Invalid request
         500:
           description: Server error
-    get : 
+    get:
       tags:
         - Routine
       summary: Create a new routine
@@ -2318,14 +2439,14 @@ definitions:
   Restore:
     type: object
     required:
-    - customer_id
-    - product_id
-    - quantity
-    - order_id
-    - reason
-    - staff_response
-    - restore_status
-    - image
+      - customer_id
+      - product_id
+      - quantity
+      - order_id
+      - reason
+      - staff_response
+      - restore_status
+      - image
     properties:
       id:
         type: string
@@ -2402,7 +2523,7 @@ definitions:
   ShipFee:
     type: object
     properties:
-      name :
+      name:
         type: string
         example: "fee"
       shiping_price:
@@ -2458,13 +2579,25 @@ definitions:
         type: string
         example: "Moisturizing, Soothing"
 
+  Category:
+    type: object
+    properties:
+      name:
+        type: string
+        example: "Skincare"
+      description:
+        type: string
+        example: "Products for skin care and treatment"
+      image:
+        type: string
+        format: binary
+        description: "Category image file"
 
   CustomerId:
     type: string
   User:
     type: object
     properties:
-
       email:
         type: string
       password:
@@ -2578,7 +2711,7 @@ definitions:
         type: "string"
       order_id:
         type: "string"
-      customer_id :
+      customer_id:
         type: "string"
       shipping_address:
         type: "string"
@@ -2730,7 +2863,7 @@ definitions:
   CustomerUpdateRequest:
     type: object
     properties:
-      gender: 
+      gender:
         type: string
       name:
         type: string
@@ -2781,4 +2914,3 @@ definitions:
       totalSpent:
         type: number
         description: Total amount spent by the customer
-

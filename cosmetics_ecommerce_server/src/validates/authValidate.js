@@ -1,14 +1,48 @@
 const Joi = require("joi");
 
 const registerSchema = Joi.object({
-  email: Joi.string().email().required(),
-  password: Joi.string().min(6).max(20).required(),
-  confirmPassword: Joi.string().valid(Joi.ref("password")).required(),
+  email: Joi.string()
+    .email()
+    // .domain({ minDomainSegments: 2, tlds: { allow: ["com", "net", "org"] } })
+    .required()
+    .messages({
+      "string.email": "Invalid email format",
+      // "string.domain": "Email must end with .com, .net, or .org",
+      "string.empty": "Email is required",
+    }),
+  password: Joi.string()
+    .min(6)
+    .max(20)
+    .required("Password is required")
+    .messages({
+      "string.min": "Password must be at least 6 characters long",
+      "string.max": "Password must not exceed 20 characters",
+      "string.empty": "Password is required",
+    }),
+  confirmPassword: Joi.string()
+    .valid(Joi.ref("password"))
+    .required("Confirm password is required")
+    .messages({
+      "any.only": "Password and confirm password do not match",
+      "string.empty": "Confirm password is required",
+    }),
 });
 
 const loginSchema = Joi.object({
-  email: Joi.string().email().required(),
-  password: Joi.string().min(6).max(20).required(),
+  email: Joi.string()
+    .email()
+    // .domain({ minDomainSegments: 2, tlds: { allow: ["com", "net", "org"] } })
+    .required()
+    .messages({
+      "string.email": "Invalid email format",
+      // "string.domain": "Email must end with .com, .net, or .org",
+      "string.empty": "Email is required",
+    }),
+  password: Joi.string().min(6).max(20).required().messages({
+    "string.min": "Password must be at least 6 characters long",
+    "string.max": "Password must not exceed 20 characters",
+    "string.empty": "Password is required",
+  }),
 });
 
 const sendOtpSchema = Joi.object({

@@ -1,8 +1,12 @@
 const Customer = require("../models/customer");
 const ConditionPointRepository = require("./conditonPointRepository");
 const customerRepository = {
-  create: async (customerData) => {
+  create: async (customerData, session = null) => {
     try {
+      if (session) {
+        const customers = await Customer.create([customerData], { session });
+        return customers[0];
+      }
       return await Customer.create(customerData);
     } catch (error) {
       console.error("Error creating customer:", error.message);
@@ -53,7 +57,7 @@ const customerRepository = {
   async getCustomerIdByUserId(userID) {
     try {
       const customer = await Customer.findOne({ user: userID }).populate(
-        "user"
+        "user",
       );
       return customer;
     } catch (error) {
@@ -63,7 +67,8 @@ const customerRepository = {
   },
   async updatePoint(customerId, total) {
     try {
-      const conditionPoint = await ConditionPointRepository.getConditionPoints();
+      const conditionPoint =
+        await ConditionPointRepository.getConditionPoints();
       const customer = await Customer.findById(customerId);
       if (!customer) {
         throw new Error("Không tìm thấy khách hàng.");
